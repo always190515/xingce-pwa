@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="metaThemeColor" content="#eceff6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,12 +16,16 @@
 (function () {
   try {
     var saved = localStorage.getItem('xingce.explorer.theme.v1');
-    var dark = saved
-      ? saved === 'dark'
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var metaCS = document.querySelector('meta[name="color-scheme"]');
+    if (saved === 'light' || saved === 'dark') {
+      if (metaCS) metaCS.content = saved;
+    } else {
+      if (metaCS) metaCS.content = 'light dark';
+    }
+    var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    var meta = document.getElementById('metaThemeColor');
-    if (meta) meta.setAttribute('content', dark ? '#0a0c12' : '#eceff6');
+    var metaTC = document.getElementById('metaThemeColor');
+    if (metaTC) metaTC.setAttribute('content', dark ? '#0a0c12' : '#eceff6');
   } catch (e) {}
 })();
 </script>
@@ -31,9 +36,8 @@
    ========================================================================== */
 
 /* ---------- 1. 双主题变量系统 (Arc Atmospheric Light & Obsidian Night) ---------- */
-:root,
-html[data-theme="light"] {
-  color-scheme: light;
+:root {
+  color-scheme: light dark;
   --bg: #eceff6;
   --surface: rgba(255, 255, 255, 0.82);
   --glass-line: rgba(15, 23, 42, 0.06);
@@ -65,6 +69,51 @@ html[data-theme="light"] {
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 14px 36px -6px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
   --header-h: 92px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0c12;
+    --surface: rgba(20, 24, 34, 0.82);
+    --glass-line: rgba(255, 255, 255, 0.075);
+    --card: #141822;
+    --card-2: #1b202d;
+    --seg-bg: #1e2433;
+    --seg-active: #2a3144;
+    --ink: #eef2ff;
+    --sub: #9ca3af;
+    --muted: #6b7280;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-soft: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.065);
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-soft: rgba(129, 140, 248, 0.14);
+    --accent-2: rgba(129, 140, 248, 0.14);
+    --accent-ink: #ffffff;
+    --ok: #34d399;
+    --ok-bg: rgba(16, 185, 129, 0.13);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.13);
+    --bad: #f87171;
+    --bad-bg: rgba(239, 68, 68, 0.14);
+    --shadow-island: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-bar: 0 10px 30px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-card-open: 0 16px 40px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.62);
+  }
 }
 
 html[data-theme="dark"] {
@@ -115,12 +164,17 @@ html[data-theme="dark"] {
 
 html {
   overflow-x: clip;
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted) 42%, transparent) transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -235,30 +289,7 @@ button.focus-jump-btn:active:not(:disabled) {
   display: inline-block;
 }
 
-/* 细腻滚动条（全局桌面与局部滚动容器） */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted) 38%, transparent);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--muted) 62%, transparent);
-    background-clip: content-box;
-  }
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+/* 细腻滚动条（标准属性优先，不支持 scrollbar-color 的浏览器走 ::-webkit-scrollbar 降级） */
 .nav-tree,
 .mat-content,
 .focus-mat-pane,
@@ -267,28 +298,61 @@ button.focus-jump-btn:active:not(:disabled) {
   scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent;
 }
 
-.nav-tree::-webkit-scrollbar,
-.mat-content::-webkit-scrollbar,
-.focus-mat-pane::-webkit-scrollbar,
-.md table::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+@supports not (scrollbar-color: auto) {
+  html,
+  .nav-tree,
+  .mat-content,
+  .focus-mat-pane,
+  .md table {
+    scrollbar-width: auto;
+  }
 
-.nav-tree::-webkit-scrollbar-thumb,
-.mat-content::-webkit-scrollbar-thumb,
-.focus-mat-pane::-webkit-scrollbar-thumb,
-.md table::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 999px;
-  border: none;
-}
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-.nav-tree::-webkit-scrollbar-track,
-.mat-content::-webkit-scrollbar-track,
-.focus-mat-pane::-webkit-scrollbar-track,
-.md table::-webkit-scrollbar-track {
-  background: transparent;
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 38%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--muted) 62%, transparent);
+      background-clip: content-box;
+    }
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .nav-tree::-webkit-scrollbar,
+  .mat-content::-webkit-scrollbar,
+  .focus-mat-pane::-webkit-scrollbar,
+  .md table::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  .nav-tree::-webkit-scrollbar-thumb,
+  .mat-content::-webkit-scrollbar-thumb,
+  .focus-mat-pane::-webkit-scrollbar-thumb,
+  .md table::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+    border: none;
+  }
+
+  .nav-tree::-webkit-scrollbar-track,
+  .mat-content::-webkit-scrollbar-track,
+  .focus-mat-pane::-webkit-scrollbar-track,
+  .md table::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* ---------- 3. 正宗 Arc 岛屿布局与左侧全高悬浮侧栏 ---------- */
@@ -900,9 +964,11 @@ kbd.kbd-hint {
 
 button#qClear.q-clear {
   position: absolute;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  right: 4px;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: none;
   background: var(--line);
@@ -989,7 +1055,12 @@ button#qClear.q-clear {
 
 #syncBtn.sync-busy .sync-dot {
   background: var(--warn);
-  animation: syncPulse 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #syncBtn.sync-busy .sync-dot {
+    animation: syncPulse 1.1s ease-in-out infinite;
+  }
 }
 
 #syncBtn.sync-err {
@@ -1013,19 +1084,100 @@ button#qClear.q-clear {
 }
 
 #toolsMenu.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
   min-width: 212px;
   padding: 6px;
   border-radius: 14px;
   background: var(--card);
+  color: var(--ink);
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow-md);
-  z-index: 50;
-  display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+@supports not selector(:popover-open) {
+  #toolsMenu.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    display: flex;
+  }
+
+  #toolsMenu[popover]:not(.is-open) {
+    display: none;
+  }
+}
+
+@supports selector(:popover-open) {
+  #toolsMenu[popover] {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: .12s;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  #toolsMenu[popover]:popover-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  @starting-style {
+    #toolsMenu[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(:popover-open) {
+    #toolsMenu[popover] {
+      translate: 0 -4px;
+    }
+
+    #toolsMenu[popover]:popover-open {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      #toolsMenu[popover]:popover-open {
+        translate: 0 -4px;
+      }
+    }
+  }
+}
+
+@supports (position-area: block-end) {
+  #toolsBtn {
+    anchor-name: --tools-btn;
+  }
+
+  #toolsMenu[popover] {
+    position-anchor: --tools-btn;
+    inset: auto;
+    margin: 0;
+    margin-block-start: 8px;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  @supports selector(:popover-open) {
+    #toolsMenu[popover]:popover-open {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+    }
+  }
+}
+
+hr.menu-sep {
+  border: none;
+  height: 1px;
+  background: var(--line-soft);
+  margin: 4px 6px;
 }
 
 .menu-item {
@@ -1424,6 +1576,11 @@ article.qcard {
   transition: box-shadow .18s ease, border-color .18s ease;
 }
 
+article.qcard:not(.focus-card):nth-child(n + 5) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 220px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   article.qcard:hover {
     box-shadow: var(--shadow-island);
@@ -1722,6 +1879,23 @@ article.qcard.open .qchev {
 
 .qcard.open .qbody {
   display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qcard.open .qbody,
+  section#statsPanel.stats-panel:not(.collapsed) {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity .18s ease, translate .18s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  @starting-style {
+    .qcard.open .qbody,
+    section#statsPanel.stats-panel:not(.collapsed) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
 }
 
 .sec {
@@ -2448,6 +2622,33 @@ details.guan {
   padding: 0 15px;
 }
 
+details.guan::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.guan:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.guan::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: .24s;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  details.guan.ocr-box > summary .ico {
+    transition: rotate .2s ease;
+  }
+
+  details.guan.ocr-box[open] > summary .ico {
+    rotate: 90deg;
+  }
+}
+
 details.guan summary {
   cursor: pointer;
   font-size: 12.5px;
@@ -2527,7 +2728,57 @@ details.guan.doubt p {
 }
 
 .focus-stage .focus-card {
-  animation: cardFloatIn .22s cubic-bezier(.22, 1, .36, 1);
+  view-transition-name: focus-card;
+}
+
+@supports not (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    .focus-stage .focus-card {
+      animation: cardFloatIn .22s cubic-bezier(.22, 1, .36, 1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vt-slide-out-left {
+    to { opacity: 0; translate: -24px 0; }
+  }
+
+  @keyframes vt-slide-in-right {
+    from { opacity: 0; translate: 24px 0; }
+  }
+
+  @keyframes vt-slide-out-right {
+    to { opacity: 0; translate: 24px 0; }
+  }
+
+  @keyframes vt-slide-in-left {
+    from { opacity: 0; translate: -24px 0; }
+  }
+
+  html:active-view-transition-type(focus-next)::view-transition-old(focus-card) {
+    animation: .18s cubic-bezier(.22, 1, .36, 1) both vt-slide-out-left;
+  }
+
+  html:active-view-transition-type(focus-next)::view-transition-new(focus-card) {
+    animation: .18s cubic-bezier(.22, 1, .36, 1) both vt-slide-in-right;
+  }
+
+  html:active-view-transition-type(focus-prev)::view-transition-old(focus-card) {
+    animation: .18s cubic-bezier(.22, 1, .36, 1) both vt-slide-out-right;
+  }
+
+  html:active-view-transition-type(focus-prev)::view-transition-new(focus-card) {
+    animation: .18s cubic-bezier(.22, 1, .36, 1) both vt-slide-in-left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 .focus-mobile-dock {
@@ -2931,6 +3182,26 @@ sup {
 }
 
 /* 深色模式图片衬底铁律：确保黑字公式与图推线框图高对比清晰 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .inl {
+    background: #f8fafc;
+    padding: 3px 5px;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  :root:not([data-theme="light"]) .thumb {
+    background: #ffffff;
+    padding: 4px;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  :root:not([data-theme="light"]) .imgwrap img {
+    background: #ffffff;
+    padding: 6px;
+    border-color: rgba(255, 255, 255, 0.20);
+  }
+}
+
 html[data-theme="dark"] .inl {
   background: #f8fafc;
   padding: 3px 5px;
@@ -2980,20 +3251,35 @@ html[data-theme="dark"] .imgwrap img {
   }
 }
 
-/* 灯箱 */
-#lightbox {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 95;
+/* 原生 <dialog> 灯箱与模态弹窗 */
+dialog.lightbox-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: #f8fafc;
   background: rgba(9, 12, 20, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+}
+
+dialog.lightbox-dialog[open] {
+  display: flex;
   flex-direction: column;
 }
 
-#lightbox.show:not([hidden]) {
-  display: flex;
+dialog.lightbox-dialog:modal,
+dialog.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.lightbox-dialog::backdrop {
+  background: rgba(9, 12, 20, 0.72);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .lb-bar {
@@ -3086,22 +3372,118 @@ html[data-theme="dark"] .imgwrap img {
   cursor: grabbing;
 }
 
-/* 模态框 */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
+/* 原生模态框 */
+dialog.modal-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  margin: auto;
+  width: min(460px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+}
+
+dialog#helpModal.modal-dialog {
+  width: min(500px, calc(100vw - 32px));
+}
+
+dialog.modal-dialog::backdrop {
   background: rgba(10, 12, 18, 0.54);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.modal-dialog,
+dialog.lightbox-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: .2s;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.modal-dialog::backdrop,
+dialog.lightbox-dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: .2s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+dialog.modal-dialog[open]:not([data-closing]),
+dialog.lightbox-dialog[open]:not([data-closing]) {
+  opacity: 1;
+}
+
+dialog.modal-dialog[open]:not([data-closing])::backdrop,
+dialog.lightbox-dialog[open]:not([data-closing])::backdrop {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-dialog {
+    transform: translateY(8px) scale(0.98);
+  }
+
+  dialog.modal-dialog[open]:not([data-closing]) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@starting-style {
+  dialog.modal-dialog[open],
+  dialog.lightbox-dialog[open] {
+    opacity: 0;
+  }
+
+  dialog.modal-dialog[open]::backdrop,
+  dialog.lightbox-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    dialog.modal-dialog[open] {
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+
+dialog.dialog-fallback[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  margin: auto;
+}
+
+dialog.modal-dialog.dialog-fallback[open] {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   padding: 16px;
+  background: rgba(10, 12, 18, 0.54);
+}
+
+dialog.modal-dialog.dialog-fallback[open] > .modal-card {
+  width: min(460px, 100%);
+}
+
+dialog#helpModal.modal-dialog.dialog-fallback[open] > .modal-card {
+  width: min(500px, 100%);
 }
 
 .modal-card {
-  width: min(460px, 100%);
+  width: 100%;
   max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
@@ -3110,16 +3492,29 @@ html[data-theme="dark"] .imgwrap img {
   border-radius: 18px;
   box-shadow: var(--shadow-md);
   overflow: hidden;
-  animation: modalIn .18s cubic-bezier(.22, 1, .36, 1);
 }
 
-#helpModal .modal-card {
-  width: min(500px, 100%);
+.modal-inline-msg {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+.modal-inline-msg.is-err {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 24%, transparent);
+}
+
+.modal-inline-msg.is-ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 24%, transparent);
 }
 
 .modal-head {
@@ -3708,11 +4103,14 @@ body.scratch-open #scratchFab.scratch-fab {
   transform: scale(0.95);
 }
 
-/* Toast 轻提示 */
+/* Toast 轻提示（原生 Top Layer popover="manual"，确保在 <dialog> 之上可见） */
 #toast {
   position: fixed;
+  top: auto;
+  right: auto;
   left: 50%;
   bottom: calc(24px + env(safe-area-inset-bottom));
+  margin: 0;
   transform: translateX(-50%) translateY(14px);
   background: #141822;
   color: #f8fafc;
@@ -3728,6 +4126,23 @@ body.scratch-open #scratchFab.scratch-fab {
   z-index: 100;
   max-width: min(92vw, 440px);
   text-align: center;
+}
+
+@supports selector(:popover-open) {
+  #toast[popover] {
+    inset: auto auto calc(24px + env(safe-area-inset-bottom)) 50%;
+    margin: 0;
+  }
+
+  #toast[popover]:popover-open {
+    display: block;
+  }
+
+  @starting-style {
+    #toast[popover]:popover-open {
+      opacity: 0;
+    }
+  }
 }
 
 html[data-theme="dark"] #toast {
@@ -4350,6 +4765,46 @@ body.scratch-open:not(.scratch-dock-top) #toast {
   }
 }
 
+/* 减少动态效果：按元素移除位移、缩放与旋转过渡，保留色彩反馈 */
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn:active:not(:disabled),
+  .seg-btn:active:not(:disabled),
+  .ypill:active:not(:disabled),
+  .fchip:active:not(:disabled),
+  .action-pill:active:not(:disabled),
+  .deck-btn:active:not(:disabled),
+  .tbtn:active:not(:disabled),
+  .psubmit:active:not(:disabled),
+  .preveal:active:not(:disabled),
+  .predo:active:not(:disabled),
+  button.favg:active:not(:disabled),
+  button.focus-jump-btn:active:not(:disabled),
+  .to-top-btn:active:not(:disabled),
+  .stat-card.clickable:hover,
+  #toTopBtn.to-top-btn:hover,
+  button.favg:hover {
+    transform: none;
+  }
+
+  nav#nav.sidebar,
+  #navBackdrop.nav-backdrop {
+    transition: none;
+  }
+
+  .qchev {
+    transition: color .15s ease, background .15s ease;
+  }
+
+  #toast {
+    transform: translateX(-50%);
+    transition: opacity .15s ease;
+  }
+
+  #toast.show {
+    transform: translateX(-50%);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4380,7 +4835,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
       </div>
       <div class="nav-search-wrap">
         <svg class="nav-search-ico ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="navSearch" type="search" placeholder="过滤科目 / 题型 / 考点…" autocomplete="off" spellcheck="false">
+        <input id="navSearch" type="search" placeholder="过滤科目 / 题型 / 考点…" aria-label="过滤目录考点" autocomplete="off" spellcheck="false">
       </div>
     </div>
     <div id="navTree" class="nav-tree"></div>
@@ -4394,7 +4849,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
     </div>
   </nav>
 
-  <main class="main-col">
+  <main class="main-col" tabindex="-1">
     <header class="app-header" id="appHeader">
       <div class="topbar">
         <div class="topbar-left">
@@ -4439,14 +4894,14 @@ body.scratch-open:not(.scratch-dock-top) #toast {
           </div>
         </div>
 
-        <div class="search-wrap">
+        <search class="search-wrap">
           <svg class="search-ico ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="搜索：考点 / 提问 / 特征 / 题干 / qid" autocomplete="off" spellcheck="false">
+          <input id="q" type="search" placeholder="搜索：考点 / 提问 / 特征 / 题干 / qid" aria-label="搜索题库" autocomplete="off" spellcheck="false">
           <kbd class="kbd-hint" title="按 / 聚焦搜索">/</kbd>
           <button id="qClear" class="q-clear" type="button" aria-label="清除搜索" hidden>
             <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
-        </div>
+        </search>
 
         <div class="top-actions">
           <button id="syncBtn" class="action-pill" type="button" title="云同步与口令设置">
@@ -4458,10 +4913,10 @@ body.scratch-open:not(.scratch-dock-top) #toast {
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
           <div class="menu-wrap">
-            <button id="toolsBtn" class="icon-btn" type="button" aria-label="更多工具" aria-expanded="false" title="更多工具">
+            <button id="toolsBtn" class="icon-btn" type="button" popovertarget="toolsMenu" aria-label="更多工具" aria-haspopup="menu" aria-expanded="false" title="更多工具">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
             </button>
-            <div id="toolsMenu" class="dropdown-menu" role="menu" hidden>
+            <div id="toolsMenu" class="dropdown-menu" popover="auto" role="menu" aria-labelledby="toolsBtn">
               <button id="cacheImgBtn" class="menu-item" type="button" role="menuitem">
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>缓存题图（离线看图）</span>
@@ -4482,7 +4937,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 3.5"/><circle cx="12" cy="16.5" r=".75" fill="currentColor"/></svg>
                 <span>快捷键与使用帮助</span>
               </button>
-              <div style="height:1px;background:var(--line-soft);margin:4px 6px" role="separator"></div>
+              <hr class="menu-sep">
               <button id="clearProgBtn" class="menu-item" type="button" role="menuitem" style="color:var(--bad)">
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                 <span>清空学习记录</span>
@@ -4552,7 +5007,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
   </main>
 </div>
 
-<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="图片放大查看">
+<dialog id="lightbox" class="lightbox-dialog" aria-label="图片放大查看">
   <div class="lb-bar">
     <div style="display:flex;align-items:center;gap:6px">
       <button id="lbPrev" type="button" aria-label="上一张">
@@ -4574,18 +5029,18 @@ body.scratch-open:not(.scratch-dock-top) #toast {
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
         <span>放大</span>
       </button>
-      <button id="lbClose" type="button" aria-label="关闭灯箱">
+      <button id="lbClose" type="button" aria-label="关闭灯箱" autofocus>
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         <span>关闭</span>
       </button>
     </div>
   </div>
   <div class="lb-stage" id="lbStage">
-    <img id="lightboxImg" alt="题面原图">
+    <img id="lightboxImg" alt="题面原图" decoding="async">
   </div>
-</div>
+</dialog>
 
-<div id="syncModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+<dialog id="syncModal" class="modal-dialog" closedby="any" aria-labelledby="syncModalTitle">
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="syncModalTitle">多端云端同步</h3>
@@ -4595,8 +5050,9 @@ body.scratch-open:not(.scratch-dock-top) #toast {
     </div>
     <div class="modal-body">
       <div id="syncModalStatus" class="bento-card"></div>
+      <div id="syncModalMsg" class="modal-inline-msg" role="status" aria-live="polite" hidden></div>
       <div class="pin-row">
-        <input id="syncPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="输入同步口令（默认 1905）">
+        <input id="syncPinInput" type="password" inputmode="numeric" maxlength="16" placeholder="输入同步口令（默认 1905）" aria-label="云同步口令" autofocus>
         <button id="syncUnlockBtn" type="button">
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
           <span>解锁凭证</span>
@@ -4608,13 +5064,13 @@ body.scratch-open:not(.scratch-dock-top) #toast {
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
-<div id="helpModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+<dialog id="helpModal" class="modal-dialog" closedby="any" aria-labelledby="helpModalTitle">
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="helpModalTitle">快捷键与使用指南</h3>
-      <button id="helpModalClose" class="modal-close" type="button" aria-label="关闭">
+      <button id="helpModalClose" class="modal-close" type="button" aria-label="关闭" autofocus>
         <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
@@ -4639,7 +5095,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <div id="scratchOverlay" class="scratch-overlay bg-clear dock-bottom" hidden role="region" aria-label="全屏草稿纸">
   <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
@@ -4728,7 +5184,7 @@ body.scratch-open:not(.scratch-dock-top) #toast {
 <button id="toTopBtn" class="to-top-btn" type="button" aria-label="回到顶部" title="回到顶部" hidden>
   <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
 </button>
-<div id="toast"></div>
+<div id="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script id="progressStore" type="application/json">{}</script>
 <script id="syncBundle" type="application/json">{"salt":"ziM84MfPh7ijxVBLSWTS5Q==","verify":"5274cd59437939cf61cf46df43e9ce20810a480a459581848d788ced555016c4","ct":"uDsHPNrcPOvmfexAkPCjmQrixCH2GRavHK0oV67Lt30VlUMd1WfQQq+gRTlZ+VF74700Q4TphxM/QzY6Nvheo0TkvIgjHIzvMPOJo1ZOfcnoTqRC4gomkVDjgaek8rI4","gistId":"b93fb51bca84779f5298bc2f3700e8f1"}</script>
@@ -4737,15 +5193,59 @@ body.scratch-open:not(.scratch-dock-top) #toast {
 'use strict';
 
 let DATA = [];
+let DATA_BY_QID = new Map();
 let MATS = {};
 let IMGKIND = {};
 let ALLYEARS = [];
 let MODULES = [];
 
+const getItemByQid = qid => DATA_BY_QID.get(qid);
+const rebuildDataIndex = () => {
+  DATA_BY_QID = new Map(DATA.map(x => [x.qid, x]));
+};
+const sortCopy = (arr, cmp) => (typeof arr.toSorted === 'function' ? arr.toSorted(cmp) : arr.slice().sort(cmp));
+
+const supportsPopover = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+const supportsAnchorArea = Boolean(window.CSS && typeof CSS.supports === 'function' && CSS.supports('position-area', 'block-end'));
+const supportsInert = typeof HTMLElement !== 'undefined' && 'inert' in HTMLElement.prototype;
+const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
+const supportsDiscreteTopLayer = (() => {
+  try {
+    return Boolean(
+      window.CSS &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('transition-behavior', 'allow-discrete') &&
+      CSS.supports('overlay', 'auto')
+    );
+  } catch (e) {
+    return false;
+  }
+})();
+
+const prefersReducedMotion = () =>
+  Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const scrollBehavior = () => (prefersReducedMotion() ? 'auto' : 'smooth');
+
+function runViewTransition(updateFn, type) {
+  if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+    updateFn();
+    return null;
+  }
+  try {
+    if (type && typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype) {
+      return document.startViewTransition({ update: updateFn, types: [type] });
+    }
+    return document.startViewTransition(updateFn);
+  } catch (e) {
+    updateFn();
+    return null;
+  }
+}
+
 const TOK = /⟦img:([a-f0-9]{10})⟧/g;
 const imgUrl = k => `imgs/${k}.webp`;
 const ii = h => String(h ?? '').replace(TOK, (_, k) =>
-  `<img class="inl ${IMGKIND[k] === 'f' ? 'f' : 'q'}" src="${imgUrl(k)}" alt="${IMGKIND[k] === 'f' ? '公式' : '图'}" loading="lazy">`);
+  `<img class="inl ${IMGKIND[k] === 'f' ? 'f' : 'q'}" src="${imgUrl(k)}" alt="${IMGKIND[k] === 'f' ? '公式' : '图'}" loading="lazy" decoding="async">`);
 
 // ---------- 统一 1.75px 线性 SVG 图标系统（Zero-Emoji） ----------
 const ICONS = {
@@ -4891,13 +5391,30 @@ const loadedYears = new Set();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let toastTimer = null;
+let toastHideTimer = null;
 function toast(msg, ms = 2800) {
   const t = $('toast');
   if (!t) return;
-  t.textContent = msg;
-  t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  clearTimeout(toastHideTimer);
+  t.textContent = msg;
+  if (supportsPopover && typeof t.showPopover === 'function') {
+    try {
+      if (t.matches(':popover-open')) t.hidePopover();
+      t.showPopover();
+    } catch (e) {}
+  }
+  t.classList.add('show');
+  toastTimer = setTimeout(() => {
+    t.classList.remove('show');
+    if (supportsPopover && typeof t.hidePopover === 'function') {
+      toastHideTimer = setTimeout(() => {
+        try {
+          if (t.matches(':popover-open')) t.hidePopover();
+        } catch (e) {}
+      }, 260);
+    }
+  }, ms);
 }
 
 // ---------- 三层持久化：localStorage + IndexedDB + GitHub Secret Gist ----------
@@ -5165,7 +5682,22 @@ async function initStorageAndSync() {
   }
 }
 
-// ---------- 主题切换与顶栏高度监测 ----------
+// ---------- 主题切换（两态视觉 + 三态数据模型）与顶栏高度监测 ----------
+const themeMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function getSavedTheme() {
+  try {
+    const v = localStorage.getItem(TKEY);
+    return (v === 'light' || v === 'dark') ? v : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function getSystemDark() {
+  return Boolean(themeMediaQuery && themeMediaQuery.matches);
+}
+
 function syncThemeBtn() {
   const dark = document.documentElement.dataset.theme === 'dark';
   const btn = $('themeBtn');
@@ -5178,15 +5710,47 @@ function syncThemeBtn() {
   if (meta) meta.setAttribute('content', dark ? '#0a0c12' : '#eceff6');
 }
 
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem(TKEY, next); } catch (e) {}
+function applyResolvedTheme() {
+  const saved = getSavedTheme();
+  const metaCS = document.querySelector('meta[name="color-scheme"]');
+  if (metaCS) metaCS.content = saved || 'light dark';
+  const dark = saved === 'dark' || (!saved && getSystemDark());
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   syncThemeBtn();
   if (state.scratchOpen && typeof redrawScratchCanvas === 'function') {
     redrawScratchCanvas();
   }
 }
+
+function toggleTheme() {
+  const curDark = document.documentElement.dataset.theme === 'dark';
+  const target = curDark ? 'light' : 'dark';
+  const sysTheme = getSystemDark() ? 'dark' : 'light';
+  const metaCS = document.querySelector('meta[name="color-scheme"]');
+  if (target === sysTheme) {
+    try { localStorage.removeItem(TKEY); } catch (e) {}
+    if (metaCS) metaCS.content = 'light dark';
+  } else {
+    try { localStorage.setItem(TKEY, target); } catch (e) {}
+    if (metaCS) metaCS.content = target;
+  }
+  document.documentElement.dataset.theme = target;
+  syncThemeBtn();
+  if (state.scratchOpen && typeof redrawScratchCanvas === 'function') {
+    redrawScratchCanvas();
+  }
+}
+
+if (themeMediaQuery) {
+  if (typeof themeMediaQuery.addEventListener === 'function') {
+    themeMediaQuery.addEventListener('change', applyResolvedTheme);
+  } else if (typeof themeMediaQuery.addListener === 'function') {
+    themeMediaQuery.addListener(applyResolvedTheme);
+  }
+}
+window.addEventListener('storage', e => {
+  if (e.key === TKEY || e.key === null) applyResolvedTheme();
+});
 
 const headerEl = $('appHeader') || document.querySelector('header.app-header');
 function syncHeaderHeight() {
@@ -5309,7 +5873,7 @@ function md(src) {
         i++;
       }
       const cells = r => r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
-      let h = '<table><thead><tr>' + cells(rows[0]).map(c => '<th>' + tex(c) + '</th>').join('') + '</tr></thead><tbody>';
+      let h = '<table><thead><tr>' + cells(rows[0]).map(c => '<th scope="col">' + tex(c) + '</th>').join('') + '</tr></thead><tbody>';
       for (let j = 1; j < rows.length; j++) {
         if (/^\|[\s:\-|]+\|?$/.test(rows[j])) continue;
         h += '<tr>' + cells(rows[j]).map(c => '<td>' + tex(c) + '</td>').join('') + '</tr>';
@@ -5388,7 +5952,7 @@ function getFilteredRows() {
       }
     }
     const rank = new Map(state.order.map((oi, pos) => [DATA[oi].qid, pos]));
-    rows = rows.slice().sort((a, b) => rank.get(a.qid) - rank.get(b.qid));
+    rows = sortCopy(rows, (a, b) => rank.get(a.qid) - rank.get(b.qid));
   }
   return rows;
 }
@@ -5488,7 +6052,16 @@ function renderStats() {
     };
     card.onclick = trigger;
     card.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        trigger();
+      } else if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+      }
+    };
+    card.onkeyup = e => {
+      if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         trigger();
       }
@@ -5541,9 +6114,9 @@ function hlNav(text, q) {
 
 function syncBodyOverlayState() {
   const overlayOpen =
-    isModalOpen() ||
     isScratchBlocking() ||
-    Boolean(state.navOpen && window.innerWidth <= 900);
+    Boolean(state.navOpen && window.innerWidth <= 900) ||
+    Boolean(document.querySelector('dialog.dialog-fallback[open]'));
   document.body.classList.toggle('modal-open', overlayOpen);
 }
 
@@ -5552,6 +6125,7 @@ function updateNavVisibility() {
   const nav = $('nav');
   const toggle = $('navToggle');
   const backdrop = $('navBackdrop');
+  const isMobile = window.innerWidth <= 900;
   if (nav) nav.classList.toggle('closed', !state.navOpen);
   document.body.classList.toggle('nav-closed', !state.navOpen);
   if (toggle) {
@@ -5559,7 +6133,17 @@ function updateNavVisibility() {
     toggle.setAttribute('aria-expanded', state.navOpen ? 'true' : 'false');
   }
   if (backdrop) {
-    backdrop.classList.toggle('show', state.navOpen && window.innerWidth <= 900);
+    backdrop.classList.toggle('show', state.navOpen && isMobile);
+  }
+  if (supportsInert) {
+    const mainCol = document.querySelector('main.main-col');
+    if (isMobile) {
+      if (mainCol) mainCol.inert = Boolean(state.navOpen);
+      if (nav) nav.inert = !state.navOpen;
+    } else {
+      if (mainCol) mainCol.inert = false;
+      if (nav) nav.inert = false;
+    }
   }
   syncBodyOverlayState();
 }
@@ -5713,13 +6297,18 @@ function getHeadImgs(r) {
   return (r.imgs || []).filter(k => !toks.has(k));
 }
 
-function buildMediaAndOcr(r, headImgs) {
+function buildMediaAndOcr(r, headImgs, isFocus = false) {
   const nImgs = headImgs.length;
   let html = '';
   if (nImgs) {
     html += `<div class="sec media-sec">` +
       `<h4>题面原图${nImgs > 1 ? `（${nImgs} 张，点击放大）` : '（点击放大）'}</h4>` +
-      `<div class="imgwrap">${headImgs.map(k => `<img src="${imgUrl(k)}" alt="题面图" loading="lazy">`).join('')}</div>` +
+      `<div class="imgwrap">${headImgs.map((k, i) => {
+        const attrs = (isFocus && i === 0)
+          ? 'fetchpriority="high" decoding="async"'
+          : 'loading="lazy" decoding="async"';
+        return `<img src="${imgUrl(k)}" alt="题面图" ${attrs}>`;
+      }).join('')}</div>` +
       `</div>`;
   }
   if (r.tmap) {
@@ -5811,7 +6400,7 @@ function buildSolInner(r) {
         `<summary>${svgIco('fileText', 'ico ico-sm')}<span>官方解析${r.guan ? `（${r.guan.length} 字，点击展开）` : ''}${r.gimgs && r.gimgs.length ? ` · 附图 ${r.gimgs.length} 张` : ''}</span></summary>` +
         (r.guan ? `<div class="md"><p>${ii(tex(r.guan).replace(/\n/g, '<br>'))}</p></div>` : '') +
         (r.gimgs && r.gimgs.length
-          ? `<div class="gimgsec"><div class="gimgcap">解析附图（按文中出现顺序，对应文字空缺处的图形）</div><div class="imgwrap gimgs">${r.gimgs.map(k => `<img src="${imgUrl(k)}" alt="解析附图" loading="lazy">`).join('')}</div></div>`
+          ? `<div class="gimgsec"><div class="gimgcap">解析附图（按文中出现顺序，对应文字空缺处的图形）</div><div class="imgwrap gimgs">${r.gimgs.map(k => `<img src="${imgUrl(k)}" alt="解析附图" loading="lazy" decoding="async" fetchpriority="low">`).join('')}</div></div>`
           : '') +
         `</details>`;
     }
@@ -5889,12 +6478,14 @@ function buildCardHead(r, idx, headImgs, optsKeys, canPractice, picked, isFocus)
     `<div class="stem stem-preview">${ii(tex(smartCut(r.stem, 200)))}</div>` +
     `<div class="stem stem-full">${ii(tex(r.stem).replace(/\n/g, '<br>'))}</div>` +
     optPreview +
-    (thumbKey && !isFocus ? `<div class="thumb-row"><img class="thumb" src="${imgUrl(thumbKey)}" alt="题面缩略图" loading="lazy"></div>` : '') +
+    (thumbKey && !isFocus
+      ? `<div class="thumb-row"><img class="thumb" src="${imgUrl(thumbKey)}" alt="题面缩略图" ${idx <= 3 ? 'decoding="async"' : 'loading="lazy" decoding="async"'}></div>`
+      : '') +
   `</div>`;
 }
 
-function buildQuestionMain(r, headImgs, canPractice, picked, hideAnsHighlight) {
-  const mediaHtml = buildMediaAndOcr(r, headImgs);
+function buildQuestionMain(r, headImgs, canPractice, picked, hideAnsHighlight, isFocus = false) {
+  const mediaHtml = buildMediaAndOcr(r, headImgs, isFocus);
   const solInner = buildSolInner(r);
   if (canPractice) {
     const fb = !picked ? ''
@@ -5923,7 +6514,7 @@ function qcard(r, idx) {
   const rc = PROG.rec[r.qid];
   const isFav = FAVS.has(r.qid);
 
-  const { mediaHtml, qaHtml, solHtml } = buildQuestionMain(r, headImgs, canPractice, picked, false);
+  const { mediaHtml, qaHtml, solHtml } = buildQuestionMain(r, headImgs, canPractice, picked, false, false);
   const matHtml = buildMatBox(mat, true);
   const ctxHtml = mediaHtml + matHtml;
   const qcontext = ctxHtml ? `<div class="qcontext">${ctxHtml}</div>` : '';
@@ -5953,7 +6544,7 @@ function focusCardHtml(r, pos, isMaskedActive) {
   const rc = PROG.rec[r.qid];
   const isFav = FAVS.has(r.qid);
 
-  const { mediaHtml, qaHtml, solHtml } = buildQuestionMain(r, headImgs, canPractice, picked, isMaskedActive);
+  const { mediaHtml, qaHtml, solHtml } = buildQuestionMain(r, headImgs, canPractice, picked, isMaskedActive, true);
   const revealBtn = isMaskedActive
     ? `<button class="focus-reveal-cover" type="button">${svgIco('eye', 'ico')}<span>点击或按空格揭晓答案与解析</span></button>`
     : '';
@@ -5979,7 +6570,7 @@ function focusCardHtml(r, pos, isMaskedActive) {
     isFav ? 'is-fav' : ''
   ].filter(Boolean).join(' ');
 
-  return `<article class="${cardCls}" data-qid="${r.qid}" data-idx="${pos}">` +
+  return `<article class="${cardCls}" data-qid="${r.qid}" data-idx="${pos}" tabindex="-1">` +
     buildCardHead(r, pos, headImgs, optsKeys, canPractice, picked, true) +
     `<div class="qbody">${bodyHtml}</div>` +
   `</article>`;
@@ -6010,7 +6601,8 @@ function syncOptExcludedUI(el, excluded) {
   el.title = excluded ? '已排除 · 点击或长按取消排除' : '点击选择 · 长按排除';
   const markEl = el.querySelector('.opt-mark');
   if (markEl && !el.classList.contains('locked')) {
-    markEl.innerHTML = excluded ? '<span class="opt-excluded-tag">已排除</span>' : '';
+    if (excluded) markEl.innerHTML = '<span class="opt-excluded-tag">已排除</span>';
+    else markEl.replaceChildren();
   }
 }
 
@@ -6170,6 +6762,121 @@ function updateLightboxUI() {
   if (next) next.disabled = lbGallery.length <= 1;
 }
 
+// ---------- 原生 <dialog> 顶层管理与渐进增强降级 ----------
+function restoreDialogFocus(dlg) {
+  const target = dlg && dlg._returnFocusEl;
+  if (!target || typeof target.focus !== 'function' || !target.isConnected) return;
+  const ae = document.activeElement;
+  if (!ae || ae === document.body || ae === document.documentElement || dlg.contains(ae)) {
+    target.focus({ preventScroll: true });
+  }
+}
+
+function openModalDialog(dlg, returnEl = null) {
+  if (!dlg) return;
+  if (dlg._closeTimer) {
+    clearTimeout(dlg._closeTimer);
+    dlg._closeTimer = null;
+  }
+  dlg.removeAttribute('data-closing');
+  if (dlg.open) return;
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  let fallbackTarget = returnEl instanceof HTMLElement ? returnEl : active;
+  if (fallbackTarget && fallbackTarget.closest && fallbackTarget.closest('#toolsMenu')) {
+    fallbackTarget = $('toolsBtn') || fallbackTarget;
+  }
+  dlg._returnFocusEl = fallbackTarget || null;
+  if (typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  } else {
+    dlg.classList.add('dialog-fallback');
+    dlg.setAttribute('open', '');
+    const af = dlg.querySelector('[autofocus]');
+    if (af && typeof af.focus === 'function') af.focus();
+  }
+  syncBodyOverlayState();
+}
+
+function closeTopLayerDialog(dlg) {
+  if (!dlg || !dlg.open || dlg.hasAttribute('data-closing')) return;
+  const finishClose = () => {
+    if (dlg._closeTimer) {
+      clearTimeout(dlg._closeTimer);
+      dlg._closeTimer = null;
+    }
+    dlg.removeAttribute('data-closing');
+    if (typeof dlg.close === 'function') {
+      if (dlg.open) dlg.close();
+      restoreDialogFocus(dlg);
+    } else {
+      dlg.removeAttribute('open');
+      dlg.classList.remove('dialog-fallback');
+      if (dlg._onFallbackClose) dlg._onFallbackClose();
+      restoreDialogFocus(dlg);
+      syncBodyOverlayState();
+    }
+  };
+  if (supportsDiscreteTopLayer || prefersReducedMotion() || typeof dlg.getAnimations !== 'function') {
+    finishClose();
+    return;
+  }
+  dlg.setAttribute('data-closing', '');
+  const anims = dlg.getAnimations();
+  if (!anims.length) {
+    finishClose();
+    return;
+  }
+  let finished = false;
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    finishClose();
+  };
+  dlg._closeTimer = setTimeout(done, 280);
+  Promise.allSettled(anims.map(a => a.finished)).then(done);
+}
+
+function installDialogLightDismissFallback(dlg) {
+  if (!dlg || supportsClosedBy) return;
+  let downOutside = false;
+  const isOutside = e => {
+    if (dlg.classList.contains('dialog-fallback')) {
+      const card = dlg.querySelector('.modal-card');
+      if (!card) return e.target === dlg;
+      const cr = card.getBoundingClientRect();
+      return e.clientX < cr.left || e.clientX > cr.right || e.clientY < cr.top || e.clientY > cr.bottom;
+    }
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  dlg.addEventListener('pointerdown', e => {
+    downOutside = e.target === dlg && isOutside(e);
+  });
+  dlg.addEventListener('pointerup', e => {
+    if (downOutside && e.target === dlg && isOutside(e)) {
+      closeTopLayerDialog(dlg);
+    }
+    downOutside = false;
+  });
+}
+
+function initModalDialog(dlg, onClose) {
+  if (!dlg) return;
+  dlg._onFallbackClose = onClose || null;
+  dlg.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeTopLayerDialog(dlg);
+  });
+  dlg.addEventListener('close', () => {
+    if (onClose) onClose();
+    restoreDialogFocus(dlg);
+    syncBodyOverlayState();
+  });
+  if (dlg.getAttribute('closedby') === 'any') {
+    installDialogLightDismissFallback(dlg);
+  }
+}
+
 function openLightboxFromImg(el) {
   const lb = $('lightbox');
   const img = $('lightboxImg');
@@ -6192,25 +6899,16 @@ function openLightboxFromImg(el) {
   lbIdx = Math.max(0, list.indexOf(clickedSrc));
   img.classList.toggle('light-plate', document.documentElement.dataset.theme === 'dark');
   updateLightboxUI();
-  lb.hidden = false;
-  lb.classList.add('show');
-  lb.style.display = 'flex';
-  syncBodyOverlayState();
+  openModalDialog(lb);
 }
 
 function closeLightbox() {
-  const lb = $('lightbox');
-  if (!lb) return;
-  lb.hidden = true;
-  lb.classList.remove('show');
-  lb.style.display = 'none';
-  resetLightboxTransform();
-  syncBodyOverlayState();
+  closeTopLayerDialog($('lightbox'));
 }
 
 function bindCard(card) {
   const qid = card.dataset.qid;
-  const r = DATA.find(x => x.qid === qid);
+  const r = getItemByQid(qid);
   const qhead = card.querySelector('.qhead');
   if (qhead) {
     qhead.onclick = e => {
@@ -6245,9 +6943,17 @@ function bindCard(card) {
       state.focusQid = qid;
       state.view = 'focus';
       try { localStorage.setItem(VKEY, 'focus'); } catch (err) {}
-      syncToggles();
-      renderList();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const vt = runViewTransition(() => {
+        syncToggles();
+        renderList();
+        window.scrollTo({ top: 0, behavior: scrollBehavior() });
+      }, 'view-switch');
+      const focusTarget = () => {
+        const fc = document.querySelector('#list .focus-card');
+        if (fc && typeof fc.focus === 'function') fc.focus({ preventScroll: true });
+      };
+      if (vt && vt.finished) vt.finished.then(focusTarget, focusTarget);
+      else focusTarget();
     };
   }
 
@@ -6464,7 +7170,7 @@ function answerQ(qid, picked) {
   if (state.answers[qid]) return;
   state.answers[qid] = picked;
   delete state.excluded[qid];
-  const r = DATA.find(x => x.qid === qid);
+  const r = getItemByQid(qid);
   const card = cardEl(qid);
   if (!card || !r) return;
   const rc = PROG.rec[qid] = PROG.rec[qid] || { n: 0, w: 0 };
@@ -6498,7 +7204,7 @@ function answerQ(qid, picked) {
       if (markEl) markEl.innerHTML = svgIco('close', 'ico ico-sm');
     } else {
       el.classList.add('dim');
-      if (markEl) markEl.innerHTML = '';
+      if (markEl) markEl.replaceChildren();
     }
   });
 
@@ -6534,7 +7240,7 @@ function answerQ(qid, picked) {
         ? `<div class="pfb ok">${svgIco('check', 'ico ico-sm')}<span>回答正确</span></div>`
         : `<div class="pfb no">${svgIco('close', 'ico ico-sm')}<span>回答错误 · 正确答案 ${esc(r.ans)}</span></div>`);
     sol.style.display = 'block';
-    sol.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    sol.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
   }
   updatePStats();
 }
@@ -6543,7 +7249,7 @@ function redoQ(qid) {
   delete state.answers[qid];
   delete state.excluded[qid];
   const card = cardEl(qid);
-  const r = DATA.find(x => x.qid === qid);
+  const r = getItemByQid(qid);
   if (!card || !r) return;
   const isFocus = state.view === 'focus' || card.classList.contains('focus-card');
   const wasOpen = card.classList.contains('open');
@@ -6564,7 +7270,7 @@ function redoQ(qid) {
 function practiceStats() {
   let done = 0, right = 0, wrong = 0;
   for (const [qid, v] of Object.entries(state.answers)) {
-    const r = DATA.find(x => x.qid === qid);
+    const r = getItemByQid(qid);
     if (!r || !r.ans) continue;
     done++;
     if (v === '!') { wrong++; continue; }
@@ -6651,8 +7357,10 @@ function stepFocus(delta) {
   if (nextIdx < 0 || nextIdx >= rows.length) return false;
   state.focusIdx = nextIdx;
   state.focusQid = rows[nextIdx].qid;
-  renderList();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  runViewTransition(() => {
+    renderList();
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }, delta > 0 ? 'focus-next' : 'focus-prev');
   return true;
 }
 
@@ -6775,8 +7483,10 @@ function renderFocusView(rows) {
     $('focusExitBtn').onclick = () => {
       state.view = 'stream';
       try { localStorage.setItem(VKEY, 'stream'); } catch (e) {}
-      syncToggles();
-      renderList();
+      runViewTransition(() => {
+        syncToggles();
+        renderList();
+      }, 'view-switch');
     };
   }
 }
@@ -6863,7 +7573,7 @@ function scrollToContent() {
   if (!target) return;
   const hh = headerEl ? headerEl.getBoundingClientRect().height + 14 : 112;
   const y = target.getBoundingClientRect().top + window.scrollY - hh;
-  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  window.scrollTo({ top: Math.max(0, y), behavior: scrollBehavior() });
 }
 
 function render() {
@@ -6955,25 +7665,58 @@ if ($('navBackdrop')) {
     updateNavVisibility();
   };
 }
+let navSearchTimer = null;
+let navSearchComposing = false;
 if ($('navSearch')) {
-  $('navSearch').addEventListener('input', e => {
-    state.navQ = e.target.value;
+  const navSearchEl = $('navSearch');
+  const applyNavSearch = () => {
+    clearTimeout(navSearchTimer);
+    navSearchTimer = null;
+    state.navQ = navSearchEl.value;
     renderNav();
+  };
+  navSearchEl.addEventListener('compositionstart', () => { navSearchComposing = true; });
+  navSearchEl.addEventListener('compositionend', () => {
+    navSearchComposing = false;
+    applyNavSearch();
+  });
+  navSearchEl.addEventListener('input', e => {
+    if (navSearchComposing || e.isComposing) return;
+    clearTimeout(navSearchTimer);
+    navSearchTimer = setTimeout(applyNavSearch, 120);
   });
 }
 
+let qSearchTimer = null;
+let qSearchComposing = false;
 if ($('q')) {
-  $('q').addEventListener('input', e => {
-    const val = e.target.value;
-    state.q = val.trim();
+  const qEl = $('q');
+  const applyQSearch = () => {
+    clearTimeout(qSearchTimer);
+    qSearchTimer = null;
+    state.q = qEl.value.trim();
     state.t3 = null;
-    if ($('qClear')) $('qClear').hidden = !val.length;
     updateResetBtn();
     renderList();
+  };
+  qEl.addEventListener('compositionstart', () => { qSearchComposing = true; });
+  qEl.addEventListener('compositionend', () => {
+    qSearchComposing = false;
+    if ($('qClear')) $('qClear').hidden = !qEl.value.length;
+    applyQSearch();
+  });
+  qEl.addEventListener('input', e => {
+    const val = e.target.value;
+    if ($('qClear')) $('qClear').hidden = !val.length;
+    if (qSearchComposing || e.isComposing) return;
+    clearTimeout(qSearchTimer);
+    qSearchTimer = setTimeout(applyQSearch, 120);
   });
 }
 if ($('qClear')) {
   $('qClear').onclick = () => {
+    clearTimeout(qSearchTimer);
+    qSearchTimer = null;
     const qEl = $('q');
     if (qEl) {
       qEl.value = '';
@@ -6992,8 +7735,10 @@ if ($('viewStreamBtn')) {
     if (state.view === 'stream') return;
     state.view = 'stream';
     try { localStorage.setItem(VKEY, 'stream'); } catch (err) {}
-    syncToggles();
-    renderList();
+    runViewTransition(() => {
+      syncToggles();
+      renderList();
+    }, 'view-switch');
   };
 }
 if ($('viewFocusBtn')) {
@@ -7002,9 +7747,11 @@ if ($('viewFocusBtn')) {
     if (state.view === 'focus') return;
     state.view = 'focus';
     try { localStorage.setItem(VKEY, 'focus'); } catch (err) {}
-    syncToggles();
-    renderList();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    runViewTransition(() => {
+      syncToggles();
+      renderList();
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    }, 'view-switch');
   };
 }
 
@@ -7045,6 +7792,8 @@ if ($('expandAllBtn')) {
 
 if ($('resetFiltersBtn')) {
   $('resetFiltersBtn').onclick = () => {
+    clearTimeout(qSearchTimer);
+    qSearchTimer = null;
     state.mod = null;
     state.t2 = null;
     state.t3 = null;
@@ -7068,7 +7817,7 @@ if ($('resetFiltersBtn')) {
 
 if ($('themeBtn')) $('themeBtn').onclick = toggleTheme;
 
-// 工具下拉菜单与清空学习记录二次确认
+// 工具下拉菜单（原生 Popover + CSS Anchor Positioning 渐进增强，含键盘导航与清空二次确认）
 let clearConfirmArmed = false;
 let clearConfirmTimer = null;
 function resetClearProgBtn() {
@@ -7083,32 +7832,131 @@ function resetClearProgBtn() {
   btn.innerHTML = svgIco('trash', 'ico ico-sm') + '<span>清空学习记录</span>';
 }
 
-function closeToolsMenu() {
-  if ($('toolsMenu')) $('toolsMenu').hidden = true;
-  if ($('toolsBtn')) $('toolsBtn').setAttribute('aria-expanded', 'false');
+function isToolsMenuOpen() {
+  const menu = $('toolsMenu');
+  if (!menu) return false;
+  return supportsPopover ? menu.matches(':popover-open') : menu.classList.contains('is-open');
+}
+
+function positionToolsMenuFallback() {
+  if (!supportsPopover || supportsAnchorArea) return;
+  const btn = $('toolsBtn');
+  const menu = $('toolsMenu');
+  if (!btn || !menu || !menu.matches(':popover-open')) return;
+  const br = btn.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const mw = menu.offsetWidth || 220;
+  const mh = menu.offsetHeight || 240;
+  let top = br.bottom + 8;
+  if (top + mh > vh - 12 && br.top - 8 - mh >= 12) top = br.top - 8 - mh;
+  top = Math.max(12, Math.min(top, vh - mh - 12));
+  let right = Math.max(12, vw - br.right);
+  if (vw - right - mw < 12) right = Math.max(12, vw - mw - 12);
+  menu.style.top = `${Math.round(top)}px`;
+  menu.style.right = `${Math.round(right)}px`;
+  menu.style.left = 'auto';
+  menu.style.bottom = 'auto';
+}
+
+function openToolsMenu(focusIdx = null) {
+  const menu = $('toolsMenu');
+  const btn = $('toolsBtn');
+  if (!menu) return;
+  if (supportsPopover) {
+    if (!menu.matches(':popover-open')) {
+      try { menu.showPopover(); } catch (e) {}
+    }
+    positionToolsMenuFallback();
+  } else {
+    menu.classList.add('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+  if (focusIdx !== null) {
+    const items = [...menu.querySelectorAll('.menu-item:not(:disabled)')].filter(el => !el.hidden);
+    const target = focusIdx < 0 ? items[items.length - 1] : items[focusIdx];
+    if (target) target.focus();
+  }
+}
+
+function closeToolsMenu(restoreFocus = false) {
+  const menu = $('toolsMenu');
+  const btn = $('toolsBtn');
+  if (menu) {
+    if (supportsPopover) {
+      if (menu.matches(':popover-open')) {
+        try { menu.hidePopover(); } catch (e) {}
+      }
+    } else {
+      menu.classList.remove('is-open');
+    }
+  }
+  if (btn) btn.setAttribute('aria-expanded', 'false');
   resetClearProgBtn();
+  if (restoreFocus && btn && typeof btn.focus === 'function') btn.focus();
 }
 
 if ($('toolsBtn') && $('toolsMenu')) {
-  $('toolsBtn').onclick = e => {
-    e.stopPropagation();
-    const open = $('toolsMenu').hidden;
-    if (open) {
-      $('toolsMenu').hidden = false;
-      $('toolsBtn').setAttribute('aria-expanded', 'true');
-    } else {
-      closeToolsMenu();
-    }
-  };
-  $('toolsMenu').onclick = e => {
+  const toolsBtn = $('toolsBtn');
+  const toolsMenu = $('toolsMenu');
+  if (supportsPopover) {
+    toolsMenu.addEventListener('toggle', e => {
+      const open = e.newState === 'open';
+      toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        positionToolsMenuFallback();
+      } else {
+        resetClearProgBtn();
+      }
+    });
+  } else {
+    toolsBtn.onclick = e => {
+      e.stopPropagation();
+      if (isToolsMenuOpen()) closeToolsMenu();
+      else openToolsMenu();
+    };
+    document.addEventListener('click', e => {
+      if (isToolsMenuOpen() && !e.target.closest('.menu-wrap')) {
+        closeToolsMenu();
+      }
+    });
+  }
+
+  toolsMenu.onclick = e => {
     const item = e.target.closest('.menu-item');
     if (item && item.id !== 'clearProgBtn') {
       closeToolsMenu();
     }
   };
-  document.addEventListener('click', e => {
-    if (!$('toolsMenu').hidden && !e.target.closest('.menu-wrap')) {
-      closeToolsMenu();
+
+  toolsBtn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      openToolsMenu(e.key === 'ArrowUp' ? -1 : 0);
+    }
+  });
+
+  toolsMenu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeToolsMenu(true);
+      return;
+    }
+    const items = [...toolsMenu.querySelectorAll('.menu-item:not(:disabled)')].filter(el => !el.hidden);
+    if (!items.length) return;
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1 + items.length) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
     }
   });
 }
@@ -7158,7 +8006,7 @@ function toggleStatsPanel(scrollToStats = false) {
     }
     const hh = headerEl ? headerEl.getBoundingClientRect().height + 14 : 112;
     const y = $('statsPanel').getBoundingClientRect().top + window.scrollY - hh;
-    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, y), behavior: scrollBehavior() });
   }
 }
 if ($('statsCollapseBtn')) $('statsCollapseBtn').onclick = () => toggleStatsPanel(false);
@@ -7169,6 +8017,21 @@ if ($('navStatsBtn')) $('navStatsBtn').onclick = () => {
 };
 
 // ---------- 云同步弹窗 ----------
+function setSyncModalMsg(msg, kind = '') {
+  const el = $('syncModalMsg');
+  if (!el) return;
+  el.classList.remove('is-err', 'is-ok');
+  if (!msg) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  if (kind === 'err') el.classList.add('is-err');
+  if (kind === 'ok') el.classList.add('is-ok');
+  el.textContent = msg;
+  el.hidden = false;
+}
+
 function renderSyncModal() {
   const statusBox = $('syncModalStatus');
   if (!statusBox) return;
@@ -7188,41 +8051,41 @@ function renderSyncModal() {
 
 function openSyncModal() {
   if (!HAS_CLOUD_SYNC) return;
+  setSyncModalMsg('');
   renderSyncModal();
   const modal = $('syncModal');
   if (!modal) return;
-  modal.hidden = false;
-  syncBodyOverlayState();
-  if ($('syncPinInput')) $('syncPinInput').focus();
+  openModalDialog(modal, $('syncBtn'));
 }
 
 function closeSyncModal() {
-  if ($('syncModal')) $('syncModal').hidden = true;
-  syncBodyOverlayState();
+  closeTopLayerDialog($('syncModal'));
 }
 
+initModalDialog($('syncModal'));
 if ($('syncBtn')) $('syncBtn').onclick = openSyncModal;
 if ($('syncModalClose')) $('syncModalClose').onclick = closeSyncModal;
-if ($('syncModal')) {
-  $('syncModal').onclick = e => {
-    if (e.target === $('syncModal')) closeSyncModal();
-  };
-}
 
 async function handleSyncUnlock() {
   const inp = $('syncPinInput');
   const pin = (inp ? inp.value : '').trim();
-  if (!pin) { toast('请输入同步口令'); return; }
+  if (!pin) {
+    setSyncModalMsg('请输入同步口令', 'err');
+    toast('请输入同步口令');
+    return;
+  }
   const cfg = await unlockWithPin(pin);
   if (!cfg) {
+    setSyncModalMsg('同步口令不正确，请重新输入', 'err');
     toast('同步口令不正确');
     return;
   }
   if (inp) inp.value = '';
   renderSyncModal();
+  setSyncModalMsg('云同步凭证已解锁', 'ok');
   toast('云同步凭证已解锁');
   cloudPull(true).then(() => {
-    if (!$('syncModal').hidden) renderSyncModal();
+    if ($('syncModal') && $('syncModal').open) renderSyncModal();
   });
 }
 
@@ -7230,6 +8093,7 @@ if ($('syncUnlockBtn')) $('syncUnlockBtn').onclick = handleSyncUnlock;
 if ($('syncPinInput')) {
   $('syncPinInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') {
+      if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       handleSyncUnlock();
     }
@@ -7238,40 +8102,39 @@ if ($('syncPinInput')) {
 if ($('syncPullNowBtn')) {
   $('syncPullNowBtn').onclick = async () => {
     if (!syncConfig || !syncConfig.gistId) {
+      setSyncModalMsg('请先输入同步口令解锁凭证', 'err');
       toast('请先输入同步口令解锁凭证');
       return;
     }
-    await cloudPull(false);
+    const ok = await cloudPull(false);
+    setSyncModalMsg(ok ? '已从云端拉取最新进度' : (lastSyncInfo || '云同步拉取失败'), ok ? 'ok' : 'err');
     renderSyncModal();
   };
 }
 if ($('syncPushNowBtn')) {
   $('syncPushNowBtn').onclick = async () => {
     if (!syncConfig || !syncConfig.token) {
+      setSyncModalMsg('请先输入同步口令解锁凭证', 'err');
       toast('请先输入同步口令解锁凭证');
       return;
     }
-    await cloudPush(true);
+    const ok = await cloudPush(true);
+    setSyncModalMsg(ok ? '已同步到云端' : (lastSyncInfo || '云端写入失败'), ok ? 'ok' : 'err');
     renderSyncModal();
   };
 }
 
 // ---------- 帮助弹窗 ----------
 function openHelpModal() {
-  if ($('helpModal')) $('helpModal').hidden = false;
-  syncBodyOverlayState();
+  if (isToolsMenuOpen()) closeToolsMenu(false);
+  openModalDialog($('helpModal'), $('toolsBtn'));
 }
 function closeHelpModal() {
-  if ($('helpModal')) $('helpModal').hidden = true;
-  syncBodyOverlayState();
+  closeTopLayerDialog($('helpModal'));
 }
+initModalDialog($('helpModal'));
 if ($('helpBtn')) $('helpBtn').onclick = openHelpModal;
 if ($('helpModalClose')) $('helpModalClose').onclick = closeHelpModal;
-if ($('helpModal')) {
-  $('helpModal').onclick = e => {
-    if (e.target === $('helpModal')) closeHelpModal();
-  };
-}
 
 // ---------- 一键缓存全库题图供纯离线使用 ----------
 if ($('cacheImgBtn')) {
@@ -7403,6 +8266,7 @@ if ($('importFile')) {
 }
 
 // ---------- 灯箱交互（滚轮缩放 / 拖拽平移 / 双指捏合 / 滑切关闭） ----------
+initModalDialog($('lightbox'), resetLightboxTransform);
 if ($('lbClose')) $('lbClose').onclick = closeLightbox;
 if ($('lbStage')) {
   $('lbStage').onclick = e => {
@@ -7700,7 +8564,7 @@ function resolveCurrentScratchTarget() {
       return { qid: r.qid, label: formatDraftLabel(r, idx + 1) };
     }
     if (state.focusQid) {
-      const r = DATA.find(x => x.qid === state.focusQid);
+      const r = getItemByQid(state.focusQid);
       return { qid: state.focusQid, label: formatDraftLabel(r, state.focusIdx + 1) };
     }
   }
@@ -7728,7 +8592,7 @@ function resolveCurrentScratchTarget() {
     if (!chosen) chosen = cards[0];
     if (chosen) {
       const qid = chosen.dataset.qid;
-      const r = DATA.find(x => x.qid === qid);
+      const r = getItemByQid(qid);
       return { qid, label: formatDraftLabel(r, chosen.dataset.idx) };
     }
   }
@@ -7977,7 +8841,7 @@ function syncScratchToolbarUI() {
 
 function openScratch(qid, label) {
   if (!scratchOverlayEl) return;
-  const target = qid ? { qid, label: label || formatDraftLabel(DATA.find(x => x.qid === qid), null) } : resolveCurrentScratchTarget();
+  const target = qid ? { qid, label: label || formatDraftLabel(getItemByQid(qid), null) } : resolveCurrentScratchTarget();
   state.scratchQid = target.qid;
   state.scratchLabel = target.label;
   state.scratchOpen = true;
@@ -8315,6 +9179,12 @@ if (toTopBtn) {
   let fabScrollRaf = 0;
   const onScroll = () => {
     const show = window.scrollY > 500;
+    if (!show && document.activeElement === toTopBtn) {
+      const fallbackFocus = document.querySelector('main.main-col') || $('navToggle');
+      if (fallbackFocus && typeof fallbackFocus.focus === 'function') {
+        fallbackFocus.focus({ preventScroll: true });
+      }
+    }
     toTopBtn.hidden = !show;
     toTopBtn.classList.toggle('show', show);
     document.body.classList.toggle('has-to-top', show);
@@ -8326,7 +9196,7 @@ if (toTopBtn) {
     }
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: scrollBehavior() });
   onScroll();
 }
 
@@ -8339,29 +9209,30 @@ window.addEventListener('resize', () => {
     state.navOpen = !isMobile;
   }
   updateNavVisibility();
+  if (isToolsMenuOpen()) positionToolsMenuFallback();
   if (state.scratchOpen) resizeScratchCanvas();
 }, { passive: true });
 
 // ---------- 桌面键盘快捷键（流式工作台 & 单题专注舱） ----------
 function isLightboxOpen() {
   const lb = $('lightbox');
-  return Boolean(lb && !lb.hidden && lb.style.display !== 'none');
+  return Boolean(lb && lb.open);
 }
 
 function isModalOpen() {
   return isLightboxOpen() ||
-    Boolean($('syncModal') && !$('syncModal').hidden) ||
-    Boolean($('helpModal') && !$('helpModal').hidden);
+    Boolean($('syncModal') && $('syncModal').open) ||
+    Boolean($('helpModal') && $('helpModal').open);
 }
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    if (isLightboxOpen()) { closeLightbox(); return; }
-    if ($('syncModal') && !$('syncModal').hidden) { closeSyncModal(); return; }
-    if ($('helpModal') && !$('helpModal').hidden) { closeHelpModal(); return; }
+    if (isLightboxOpen()) { e.preventDefault(); closeLightbox(); return; }
+    if ($('syncModal') && $('syncModal').open) { e.preventDefault(); closeSyncModal(); return; }
+    if ($('helpModal') && $('helpModal').open) { e.preventDefault(); closeHelpModal(); return; }
     if (isScratchOpen()) { closeScratch(); return; }
-    if ($('toolsMenu') && !$('toolsMenu').hidden) {
-      closeToolsMenu();
+    if (isToolsMenuOpen()) {
+      closeToolsMenu(true);
       return;
     }
     if (window.innerWidth <= 900 && state.navOpen) {
@@ -8483,7 +9354,7 @@ document.addEventListener('keydown', e => {
     else idx = key === 'j' ? Math.min(cards.length - 1, idx + 1) : Math.max(0, idx - 1);
     const target = cards[idx];
     setKbFocus(target);
-    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    target.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
     return;
   }
 
@@ -8526,9 +9397,8 @@ document.addEventListener('visibilitychange', () => {
 // ---------- 启动加载 ----------
 if (!HAS_CLOUD_SYNC) {
   if ($('syncBtn')) $('syncBtn').hidden = true;
-  if ($('syncModal')) $('syncModal').hidden = true;
 }
-syncThemeBtn();
+applyResolvedTheme();
 syncStatsPanel();
 updateNavVisibility();
 syncToggles();
@@ -8545,6 +9415,7 @@ function startDataLoad() {
     fetchJson('data.json?v=de83b8be')
       .then(p => {
         DATA = p.items || [];
+        rebuildDataIndex();
         MATS = p.mats || {};
         IMGKIND = p.imgkind || {};
         ALLYEARS = p.years || [];
@@ -8565,6 +9436,7 @@ function startDataLoad() {
   const rebuildData = () => {
     const prevLen = DATA.length;
     DATA = ALLYEARS.flatMap(yr => byYear.get(yr) || []);
+    rebuildDataIndex();
     if (DATA.length !== prevLen) state.order = null;
   };
 
