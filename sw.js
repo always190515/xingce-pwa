@@ -1,4 +1,4 @@
-const CACHE_CORE = 'xingce-pwa-core-v5.4-de83b8be-d4cffdb0';
+const CACHE_CORE = 'xingce-pwa-core-v6.0-de83b8be-0ff8a16b';
 const CACHE_IMG = 'xingce-pwa-img-v4.2';
 const CORE_ASSETS = [
   './',
